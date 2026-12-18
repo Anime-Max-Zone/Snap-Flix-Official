@@ -456,7 +456,7 @@ h1{
 
       <div class="chips fade-up" style="animation-delay:.54s">
         <span class="chip">v1.0.1</span>
-        <span class="chip">21 MB</span>
+        <span class="chip">25 MB</span>
         <span class="chip">Android 8.0+</span>
         <span class="chip">100% Free</span>
       </div>
@@ -502,16 +502,6 @@ h1{
         <div class="card reveal" style="--d:.21s">
           <div class="card-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
-            </svg>
-          </div>
-          <h3>Offline Downloads</h3>
-          <p>Save episodes and movies to your device and watch them anywhere — even without internet.</p>
-        </div>
-
-        <div class="card reveal" style="--d:.29s">
-          <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 6h16v12H4z"/>
               <path d="M8 10h8"/><path d="M8 14h5"/>
               <circle cx="3" cy="12" r="1"/>
@@ -541,7 +531,7 @@ h1{
         </div>
 
         <div class="stat">
-          <h3><span data-count="21">0</span>MB</h3>
+          <h3><span data-count="25">0</span>MB</h3>
           <p>App Size</p>
         </div>
 
@@ -600,13 +590,13 @@ h1{
 
 <script>
 /* ═══════════════════════════════════════════════
-   🔴 CHANGE THESE TWO LINES
+   🔴 DOWNLOAD LINK &amp; FILE NAME (LIVE VALUES)
    ═══════════════════════════════════════════════ */
-const APK_URL  = 'https://example.com/snapflix.apk';  // 👉 apk / download link
-const APP_NAME = 'Snap Flix';                          // 👉 file name
+const APK_URL  = 'https://github.com/Anime-Max-Zone/Snap-Flix-Official/releases/download/Snap-Flix/SnapFlix-User-release.apk';
+const APP_NAME = 'SnapFlix-User-release';
 
 /* ═══════════════════════════════════════════════
-   DOWNLOAD BUTTON — 5 SECOND COUNTDOWN
+   DOWNLOAD BUTTON — 10 SECOND COUNTDOWN
    ═══════════════════════════════════════════════ */
 const ICON_DL = `
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
@@ -626,6 +616,8 @@ const ICON_OK = `
      stroke-linecap="round" stroke-linejoin="round">
   <path d="M20 6L9 17l-5-5"/>
 </svg>`;
+
+const COUNTDOWN_SECONDS = 10;
 
 let countdownActive = false;
 
@@ -656,15 +648,15 @@ document.querySelectorAll('.js-download').forEach(btn => {
     btn.appendChild(ripple);
     setTimeout(() => ripple.remove(), 750);
 
-    /* ---- progress bar fills in 5s ---- */
+    /* ---- progress bar fills in 10s ---- */
     fill.style.transition = 'none';
     fill.style.width = '0%';
     void fill.offsetWidth;                       // force reflow
-    fill.style.transition = 'width 5s linear';
+    fill.style.transition = `width ${COUNTDOWN_SECONDS}s linear`;
     fill.style.width = '100%';
 
     /* ---- countdown ---- */
-    let remaining = 5;
+    let remaining = COUNTDOWN_SECONDS;
     label.textContent = `Starting in ${remaining}s`;
 
     const timer = setInterval(() => {
