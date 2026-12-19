@@ -241,6 +241,22 @@ h1{
 }
 @keyframes rippleGo{to{transform:scale(1);opacity:0}}
 
+/* ---- Manual fallback link ---- */
+.dl-fallback{
+  margin:0 0 20px;
+  font-size:.87rem;
+  color:#9aa0b8;
+  animation:fadeUp .5s ease both;
+}
+.dl-fallback a{
+  color:#8b7bff;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  transition:color .25s;
+}
+.dl-fallback a:hover{color:#00d4ff}
+
 /* ---- Chips ---- */
 .chips{display:flex;flex-wrap:wrap;gap:11px;justify-content:center}
 .chip{
@@ -672,7 +688,8 @@ document.querySelectorAll('.js-download').forEach(btn => {
         btn.classList.remove('counting');
         btn.classList.add('done');
 
-        triggerDownload();
+        /* ---- 🚀 THE FIX: start the download ---- */
+        triggerDownload(btn);
 
         /* reset button after 4s */
         setTimeout(() => {
@@ -692,17 +709,62 @@ document.querySelectorAll('.js-download').forEach(btn => {
 });
 
 /* ═══════════════════════════════════════════════
-   TRIGGER THE ACTUAL DOWNLOAD
+   ✅ FIXED DOWNLOAD TRIGGER
+   ─────────────────────────────────────────────
+   OLD code used <a target="_blank"> + a.click() inside
+   a setInterval callback → browsers treat that as a
+   popup (no user gesture) and block it.
+
+   NEW code uses a hidden <iframe>. GitHub serves the
+   APK with `Content-Disposition: attachment`, so the
+   browser downloads the file without leaving the page
+   — and popup blockers are never involved.
    ═══════════════════════════════════════════════ */
-function triggerDownload() {
-  const a = document.createElement('a');
-  a.href = APK_URL;
-  a.download = APP_NAME + '.apk';
-  a.target = '_blank';
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+function triggerDownload(btn) {
+
+  /* --- Primary method: hidden iframe --- */
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText =
+    'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;';
+  iframe.src = APK_URL;
+  document.body.appendChild(iframe);
+
+  /* clean up after 2 minutes */
+  setTimeout(() => {
+    try { iframe.remove(); } catch (e) {}
+  }, 120000);
+
+  /* --- Safety net: show a manual link --- */
+  showFallback(btn);
+}
+
+/* ═══════════════════════════════════════════════
+   MANUAL FALLBACK LINK
+   Shown after the countdown in case a browser still
+   blocks the auto-download. Clicking it is a real
+   user gesture, so it's guaranteed to work.
+   ═══════════════════════════════════════════════ */
+function showFallback(btn) {
+  const wrap = btn.closest('.cta-wrap');
+  if (!wrap) return;
+
+  /* remove any previous fallback */
+  const old = wrap.parentElement.querySelector('.dl-fallback');
+  if (old) old.remove();
+
+  const p = document.createElement('p');
+  p.className = 'dl-fallback';
+  p.innerHTML =
+    'If your download didn\'t start, ' +
+    '<a href="' + APK_URL + '" rel="noopener">click here to download manually</a>.';
+
+  /* insert right after the button wrapper (no layout shift) */
+  wrap.parentElement.insertBefore(p, wrap.nextSibling);
+
+  /* auto-remove after 25s */
+  setTimeout(() => {
+    try { p.remove(); } catch (e) {}
+  }, 25000);
 }
 
 /* ═══════════════════════════════════════════════
